@@ -8,6 +8,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { auth } from "@/lib/auth";
 import api from "@/lib/axios";
+import { toEnglishDigits, extractApiErrorMessage } from "@/lib/utils";
 
 export default function RegisterPage() {
     const [phone, setPhone] = useState("");
@@ -56,16 +57,24 @@ export default function RegisterPage() {
     const handleSendCode = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (phone.length !== 11 || !phone.startsWith("09")) {
+        const normalizedPhone = toEnglishDigits(phone).trim();
+
+        if (!/^09\d{9}$/.test(normalizedPhone)) {
             setPhoneError("شماره موبایل باید 11 رقم و با 09 شروع شود");
             return;
         }
 
+        setPhone(normalizedPhone);
         setPhoneError("");
         setLoading(true);
 
         try {
-            await api.post("/send-otp", { phone });
+            const response = await api.post("/send-otp", { phone: normalizedPhone });
+
+            if (response.data?.sent === false) {
+                toast.error("ارسال پیامک کد تایید با خطا مواجه شد. لطفاً دوباره تلاش کنید.");
+                return;
+            }
 
             toast.success("کد تایید ارسال شد");
             setStep("code");
@@ -83,7 +92,7 @@ export default function RegisterPage() {
                     router.push("/login");
                 }, 2000);
             } else {
-                toast.error("خطا در ارسال کد");
+                toast.error(extractApiErrorMessage(error, "خطا در ارسال کد"));
             }
         } finally {
             setLoading(false);
@@ -93,7 +102,10 @@ export default function RegisterPage() {
     const handleVerifyCode = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (code.length !== 6) {
+        const normalizedCode = toEnglishDigits(code).trim();
+        const normalizedPhone = toEnglishDigits(phone).trim();
+
+        if (!/^\d{6}$/.test(normalizedCode)) {
             toast.error("کد باید 6 رقم باشد");
             return;
         }
@@ -102,8 +114,8 @@ export default function RegisterPage() {
 
         try {
             const response = await api.post("/register-otp", {
-                phone,
-                code,
+                phone: normalizedPhone,
+                code: normalizedCode,
             });
 
             auth.setToken(response.data.token);
@@ -119,7 +131,7 @@ export default function RegisterPage() {
 
             if (error.response?.status === 422) {
                 toast.error(
-                    error.response?.data?.message || "کد نامعتبر است"
+                    extractApiErrorMessage(error, "کد نامعتبر است")
                 );
             } else {
                 toast.error("خطا در تأیید کد");
@@ -130,17 +142,23 @@ export default function RegisterPage() {
     };
 
     const handleResendCode = async () => {
-        if (countdown > 0) return;
+        if (countdown > 0 || loading) return;
 
+        const normalizedPhone = toEnglishDigits(phone).trim();
         setLoading(true);
 
         try {
-            await api.post("/send-otp", { phone });
+            const response = await api.post("/send-otp", { phone: normalizedPhone });
+
+            if (response.data?.sent === false) {
+                toast.error("ارسال مجدد پیامک با خطا مواجه شد. لطفاً دوباره تلاش کنید.");
+                return;
+            }
 
             toast.success("کد تایید مجدد ارسال شد");
             setCountdown(60);
-        } catch (error) {
-            toast.error("خطا در ارسال کد");
+        } catch (error: any) {
+            toast.error(extractApiErrorMessage(error, "خطا در ارسال کد"));
         } finally {
             setLoading(false);
         }

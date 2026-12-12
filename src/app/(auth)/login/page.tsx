@@ -8,6 +8,7 @@ import AlreadyLoggedIn from "@/components/AlreadyLoggedIn";
 import Link from "next/link";
 import api from "@/lib/axios";
 import { auth } from "@/lib/auth";
+import { toEnglishDigits } from "@/lib/utils";
 
 export default function LoginPage() {
     const [phone, setPhone] = useState("");
@@ -44,7 +45,9 @@ export default function LoginPage() {
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!phone || phone.length !== 11 || !phone.startsWith("09")) {
+        const normalizedPhone = toEnglishDigits(phone).trim();
+
+        if (!/^09\d{9}$/.test(normalizedPhone)) {
             toast.error("شماره موبایل نامعتبر است");
             return;
         }
@@ -58,7 +61,7 @@ export default function LoginPage() {
 
         try {
             const response = await api.post("/login", {
-                phone,
+                phone: normalizedPhone,
                 password,
             });
 

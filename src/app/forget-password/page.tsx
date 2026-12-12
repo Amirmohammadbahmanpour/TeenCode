@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
+import { toEnglishDigits, extractApiErrorMessage } from "@/lib/utils";
 
 export default function ForgetPasswordPage() {
     const [phone, setPhone] = useState("");
@@ -38,7 +39,7 @@ export default function ForgetPasswordPage() {
     const handleSendCode = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const normalizedPhone = phone.trim();
+        const normalizedPhone = toEnglishDigits(phone).trim();
 
         if (!/^09\d{9}$/.test(normalizedPhone)) {
             toast.error("شماره موبایل باید 11 رقم و با 09 شروع شود");
@@ -48,9 +49,14 @@ export default function ForgetPasswordPage() {
         setLoading(true);
 
         try {
-            await api.post("/send-reset-code", {
+            const response = await api.post("/send-reset-code", {
                 phone: normalizedPhone,
             });
+
+            if (response.data?.sent === false) {
+                toast.error("ارسال پیامک کد بازنشانی با خطا مواجه شد. لطفاً دوباره تلاش کنید.");
+                return;
+            }
 
             setPhone(normalizedPhone);
             setStep("code");
@@ -58,11 +64,12 @@ export default function ForgetPasswordPage() {
 
             toast.success("کد بازنشانی برای شما ارسال شد");
         } catch (error: any) {
-            const message =
-                error?.response?.data?.message ||
-                "ارسال کد انجام نشد. لطفاً دوباره تلاش کنید.";
-
-            toast.error(message);
+            toast.error(
+                extractApiErrorMessage(
+                    error,
+                    "ارسال کد انجام نشد. لطفاً دوباره تلاش کنید."
+                )
+            );
         } finally {
             setLoading(false);
         }
@@ -71,7 +78,7 @@ export default function ForgetPasswordPage() {
     const handleResetPassword = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const normalizedCode = code.trim();
+        const normalizedCode = toEnglishDigits(code).trim();
 
         if (!/^\d{6}$/.test(normalizedCode)) {
             toast.error("کد تأیید باید 6 رقم باشد");
@@ -121,18 +128,21 @@ export default function ForgetPasswordPage() {
         setLoading(true);
 
         try {
-            await api.post("/send-reset-code", {
-                phone,
+            const response = await api.post("/send-reset-code", {
+                phone: toEnglishDigits(phone).trim(),
             });
+
+            if (response.data?.sent === false) {
+                toast.error("ارسال مجدد پیامک با خطا مواجه شد. لطفاً دوباره تلاش کنید.");
+                return;
+            }
 
             toast.success("کد جدید برای شما ارسال شد");
             setCountdown(60);
         } catch (error: any) {
-            const message =
-                error?.response?.data?.message ||
-                "خطا در ارسال مجدد کد";
-
-            toast.error(message);
+            toast.error(
+                extractApiErrorMessage(error, "خطا در ارسال مجدد کد")
+            );
         } finally {
             setLoading(false);
         }

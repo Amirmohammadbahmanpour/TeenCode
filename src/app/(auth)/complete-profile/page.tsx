@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { auth } from "@/lib/auth";
 import api from "@/lib/axios";
+import { toEnglishDigits, extractApiErrorMessage } from "@/lib/utils";
 
 interface Profile {
     full_name: string | null;
@@ -254,8 +255,15 @@ export default function CompleteProfile() {
             return;
         }
 
-        if (!userId) {
-            toast.error("اطلاعات کاربر یافت نشد");
+        if (!auth.getToken()) {
+            toast.error("لطفاً ابتدا وارد حساب خود شوید");
+            router.push("/login");
+            return;
+        }
+
+        const parsedMotherAge = parseInt(toEnglishDigits(motherAge).trim(), 10);
+        if (Number.isNaN(parsedMotherAge) || parsedMotherAge < 18 || parsedMotherAge > 100) {
+            toast.error("سن مادر باید یک عدد معتبر بین ۱۸ تا ۱۰۰ باشد");
             return;
         }
 
@@ -263,13 +271,11 @@ export default function CompleteProfile() {
 
         try {
             await api.post("/complete-profile", {
-                full_name: fullName,
-                email: email,
+                full_name: fullName.trim(),
+                ...(email.trim() ? { email: email.trim() } : {}),
                 password: password,
 
-                mother_age: motherAge
-                    ? parseInt(motherAge)
-                    : null,
+                mother_age: parsedMotherAge,
 
                 mother_education: motherEducation,
                 father_education: fatherEducation,
@@ -277,11 +283,11 @@ export default function CompleteProfile() {
                 family_income_status: familyIncomeStatus,
 
                 number_of_children: numberOfChildren
-                    ? parseInt(numberOfChildren)
+                    ? parseInt(numberOfChildren, 10)
                     : 0,
 
                 number_of_teenagers: numberOfTeenagers
-                    ? parseInt(numberOfTeenagers)
+                    ? parseInt(numberOfTeenagers, 10)
                     : 0,
 
                 teenager_gender: teenagerGender,
@@ -319,8 +325,7 @@ export default function CompleteProfile() {
             console.error(error);
 
             toast.error(
-                error.response?.data?.message ||
-                    "خطا در ذخیره اطلاعات"
+                extractApiErrorMessage(error, "خطا در ذخیره اطلاعات")
             );
         } finally {
             setLoading(false);
