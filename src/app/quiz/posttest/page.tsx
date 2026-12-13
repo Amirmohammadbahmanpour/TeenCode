@@ -49,6 +49,10 @@ export default async function PosttestPage() {
     if (!userData) {
         redirect("/login");
     }
+
+    if (!userData.profile?.full_name || userData.profile.full_name.trim() === "") {
+        redirect("/complete-profile");
+    }
     
     const userId = userData.user.id;
     const hasExam = await checkExistingExam(token, userId);

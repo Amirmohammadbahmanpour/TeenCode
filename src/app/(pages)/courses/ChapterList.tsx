@@ -94,22 +94,21 @@ export default function ChapterList({
                     isLocked = !entranceExamPassed;
                 } 
                 else if (isFinalExamRow) {
-                    // آزمون نهایی: با تکمیل دروس تا پایان فصل سوم باز می‌شود
-                    const ch3Index = chapters.findIndex(ch => 
-                        ch.slug === 'focus-management' || 
-                        ch.title?.includes('فصل سوم') || 
-                        ch.title?.includes('فصل ۳')
+                    // آزمون نهایی: با تکمیل دروس تا پایان فصل دوم باز می‌شود
+                    const ch2Index = chapters.findIndex(ch => 
+                        ch.title?.includes('فصل دوم') || 
+                        ch.title?.includes('فصل ۲')
                     );
 
-                    const chaptersUpToThree = ch3Index !== -1 
-                        ? chapters.slice(1, ch3Index + 1)
-                        : chapters.filter(ch => ch.slug !== 'placement-test' && ch.slug !== 'final-test').slice(0, 3);
+                    const chaptersUpToTwo = ch2Index !== -1 
+                        ? chapters.slice(1, ch2Index + 1)
+                        : chapters.filter(ch => ch.slug !== 'placement-test' && ch.slug !== 'final-test').slice(0, 2);
 
-                    const lessonsUpToThree = chaptersUpToThree.flatMap(ch => ch.lessons);
-                    const isUpToChapterThreeDone = lessonsUpToThree.length > 0 && 
-                        lessonsUpToThree.every(lesson => completedLessonIds.includes(lesson.id));
+                    const lessonsUpToTwo = chaptersUpToTwo.flatMap(ch => ch.lessons);
+                    const isUpToChapterTwoDone = lessonsUpToTwo.length > 0 && 
+                        lessonsUpToTwo.every(lesson => completedLessonIds.includes(lesson.id));
 
-                    isLocked = !isUpToChapterThreeDone;
+                    isLocked = !isUpToChapterTwoDone;
                 } 
                 else {
                     // ✅ فصل‌های معمولی: بررسی کامل شدن همه دروس فصل قبل
