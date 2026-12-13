@@ -164,7 +164,7 @@ export default function LoginPage() {
                                     value={phone}
                                     onChange={(e) =>
                                         setPhone(
-                                            e.target.value.replace(/\D/g, "")
+                                            toEnglishDigits(e.target.value).replace(/\D/g, "").slice(0, 11)
                                         )
                                     }
                                     dir="rtl"

@@ -233,7 +233,7 @@ export default function ForgetPasswordPage() {
                                 value={phone}
                                 onChange={(e) =>
                                     setPhone(
-                                        e.target.value.replace(/\D/g, "")
+                                        toEnglishDigits(e.target.value).replace(/\D/g, "").slice(0, 11)
                                     )
                                 }
                                 dir="ltr"
@@ -279,7 +279,7 @@ export default function ForgetPasswordPage() {
                                 value={code}
                                 onChange={(e) =>
                                     setCode(
-                                        e.target.value.replace(/\D/g, "")
+                                        toEnglishDigits(e.target.value).replace(/\D/g, "").slice(0, 6)
                                     )
                                 }
                                 dir="ltr"

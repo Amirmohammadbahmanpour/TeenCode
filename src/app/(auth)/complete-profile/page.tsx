@@ -145,6 +145,7 @@ export default function CompleteProfile() {
                 }
             } catch (error) {
                 console.error(error);
+                toast.error(extractApiErrorMessage(error, "خطا در دریافت اطلاعات پروفایل"));
             } finally {
                 setCheckingAuth(false);
             }
@@ -453,7 +454,7 @@ export default function CompleteProfile() {
                             placeholder="سن مادر"
                             value={motherAge}
                             onChange={(e) =>
-                                setMotherAge(e.target.value)
+                                setMotherAge(toEnglishDigits(e.target.value))
                             }
                             className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl py-4 pr-12 pl-4 text-right outline-none focus:ring-2 focus:ring-sage-500 transition-all dark:text-white text-sm"
                         />

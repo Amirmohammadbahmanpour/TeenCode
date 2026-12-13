@@ -242,7 +242,7 @@ export default function RegisterPage() {
                                         className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl sm:rounded-2xl py-3.5 sm:py-4 pr-12 sm:pr-14 pl-3.5 sm:pl-4 text-right text-sm sm:text-base focus:ring-4 focus:ring-sage-500/5 outline-none transition-all dark:text-white font-medium"
                                         value={phone}
                                         onChange={(e) => {
-                                            const value = e.target.value.replace(/\D/g, "").slice(0, 11);
+                                            const value = toEnglishDigits(e.target.value).replace(/\D/g, "").slice(0, 11);
                                             setPhone(value);
                                         }}
                                         dir="ltr"
@@ -292,7 +292,7 @@ export default function RegisterPage() {
                                         className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl sm:rounded-2xl py-3.5 sm:py-4 pr-12 sm:pr-14 pl-3.5 sm:pl-4 text-center focus:ring-4 focus:ring-sage-500/5 outline-none transition-all dark:text-white font-medium text-xl sm:text-2xl tracking-[0.35em]"
                                         value={code}
                                         onChange={(e) => {
-                                            const value = e.target.value.replace(/\D/g, "").slice(0, 6);
+                                            const value = toEnglishDigits(e.target.value).replace(/\D/g, "").slice(0, 6);
                                             setCode(value);
                                         }}
                                         maxLength={6}

@@ -20,5 +20,9 @@ export function extractApiErrorMessage(error: any, fallback: string): string {
       return String(firstVal[0]);
     }
   }
-  return error?.response?.data?.message || fallback;
+  const message = error?.response?.data?.message;
+  if (message && message !== "Server Error") {
+    return message;
+  }
+  return fallback;
 }
